@@ -18,6 +18,7 @@
 .bookings-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;    // ← fixed layout prevents columns from expanding freely
   font-size: 13.5px;
 
   thead tr {
@@ -29,11 +30,12 @@
     text-align: left;
     font-size: 11px;
     font-weight: 700;
-    color: #374151;         // ← DARK heading color (fixes your issue)
+    color: #374151;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
     background: #f9fafb;
+    overflow: hidden;
   }
 
   .data-row {
@@ -48,19 +50,19 @@
       &:hover { background: #fef9c3; }
     }
 
-    td { padding: 14px 16px; vertical-align: middle; }
+    td { padding: 14px 16px; vertical-align: middle; overflow: hidden; }
   }
 }
 
-// ─── Column widths ────────────────────────────────────
-.col-id       { width: 100px; }
-.col-customer { min-width: 200px; }
-.col-type     { width: 140px; }
-.col-packages { width: 100px; text-align: center; }
-.col-date     { width: 140px; }
+// ─── Column widths — fixed so no blank gaps ────────────
+.col-id       { width: 90px; }
+.col-customer { width: 220px; }
+.col-type     { width: 145px; }
+.col-packages { width: 95px; text-align: center; }
+.col-date     { width: 135px; }
 .col-status   { width: 120px; }
 .col-priority { width: 110px; }
-.col-actions  { width: 80px; text-align: center; }
+.col-actions  { width: 70px; text-align: center; }
 
 // ─── Booking ID ───────────────────────────────────────
 .booking-id {
@@ -73,18 +75,18 @@
 .customer-cell {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 
   .avatar {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #22c55e;
     color: #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     flex-shrink: 0;
   }
@@ -97,12 +99,14 @@
     .customer-name {
       font-weight: 600;
       color: #111827;
-      font-size: 13.5px;
+      font-size: 13px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .customer-email {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #9ca3af;
       white-space: nowrap;
       overflow: hidden;
@@ -117,9 +121,10 @@
   background: #f0f4ff;
   color: #3b5bdb;
   border-radius: 6px;
-  padding: 3px 10px;
-  font-size: 12px;
+  padding: 3px 9px;
+  font-size: 11.5px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 // ─── Package Count ─────────────────────────────────────
@@ -143,34 +148,19 @@
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   border: 1.5px solid transparent;
+  white-space: nowrap;
 
-  &.status-pending {
-    background: #fef9c3;
-    color: #854d0e;
-    border-color: #fde047;
-  }
-  &.status-assigned {
-    background: #dbeafe;
-    color: #1d4ed8;
-    border-color: #93c5fd;
-  }
-  &.status-collected {
-    background: #dcfce7;
-    color: #15803d;
-    border-color: #86efac;
-  }
-  &.status-cancelled {
-    background: #fee2e2;
-    color: #b91c1c;
-    border-color: #fca5a5;
-  }
+  &.status-pending  { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+  &.status-assigned { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+  &.status-collected{ background: #dcfce7; color: #15803d; border-color: #86efac; }
+  &.status-cancelled{ background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 }
 
 // ─── Priority Badge ────────────────────────────────────
@@ -178,11 +168,12 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   border: 1px solid transparent;
+  white-space: nowrap;
 
   .priority-dot {
     width: 7px;
@@ -191,19 +182,8 @@
     flex-shrink: 0;
   }
 
-  &.priority-high {
-    background: #fff7ed;
-    color: #c2410c;
-    border-color: #fdba74;
-    .priority-dot { background: #f97316; }
-  }
-
-  &.priority-normal {
-    background: #f9fafb;
-    color: #6b7280;
-    border-color: #e5e7eb;
-    .priority-dot { background: #9ca3af; }
-  }
+  &.priority-high   { background: #fff7ed; color: #c2410c; border-color: #fdba74; .priority-dot { background: #f97316; } }
+  &.priority-normal { background: #f9fafb; color: #6b7280; border-color: #e5e7eb; .priority-dot { background: #9ca3af; } }
 }
 
 // ─── Actions ───────────────────────────────────────────
@@ -211,14 +191,10 @@
   color: #6b7280;
   width: 34px;
   height: 34px;
-  line-height: 34px;
 
   mat-icon { font-size: 18px; }
 
-  &:hover {
-    color: #22c55e;
-    background: #f0fdf4;
-  }
+  &:hover { color: #22c55e; background: #f0fdf4; }
 }
 
 // ─── Empty State ───────────────────────────────────────
@@ -236,6 +212,4 @@
 }
 
 // ─── Paginator ─────────────────────────────────────────
-mat-paginator {
-  border-top: 1px solid #e5e7eb;
-}
+mat-paginator { border-top: 1px solid #e5e7eb; }

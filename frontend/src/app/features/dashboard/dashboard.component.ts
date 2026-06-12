@@ -11,10 +11,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatTabsModule } from '@angular/material/tabs';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 
 import { BookingService } from '../../core/services/booking.service';
-import { Booking, BookingStatus, DashboardMetrics } from '../../core/models/booking.model';
+import { Booking, BookingStatus, DashboardMetrics, Priority } from '../../core/models/booking.model';
 import { MetricCardComponent } from './components/metric-card/metric-card.component';
 import { BookingTableComponent } from './components/booking-table/booking-table.component';
 import { BookingDetailDialogComponent } from './components/booking-detail-dialog/booking-detail-dialog.component';
@@ -25,7 +26,8 @@ import { BookingDetailDialogComponent } from './components/booking-detail-dialog
   imports: [
     CommonModule, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatSelectModule,
-    MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, MatChipsModule,
+    MatFormFieldModule, MatInputModule, MatProgressSpinnerModule,
+    MatChipsModule, MatTabsModule,
     MetricCardComponent, BookingTableComponent
   ],
   templateUrl: './dashboard.component.html',
@@ -39,6 +41,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   loading = false;
   metricsLoading = false;
 
+  // Priority Queue
+  priorityQueue: Booking[] = [];
+  priorityQueueTotal = 0;
+  priorityQueueLoading = false;
+
   searchControl = new FormControl('');
   statusControl = new FormControl<BookingStatus | null>(null);
 
@@ -46,9 +53,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   pageSize = 20;
 
   readonly statusOptions = [
-    { value: null, label: 'All Statuses' },
-    { value: BookingStatus.PENDING, label: 'Pending' },
-    { value: BookingStatus.ASSIGNED, label: 'Assigned' },
+    { value: null,                    label: 'All Statuses' },
+    { value: BookingStatus.PENDING,   label: 'Pending' },
+    { value: BookingStatus.ASSIGNED,  label: 'Assigned' },
     { value: BookingStatus.COLLECTED, label: 'Collected' },
     { value: BookingStatus.CANCELLED, label: 'Cancelled' }
   ];
@@ -68,6 +75,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadMetrics();
     this.loadBookings();
+    this.loadPriorityQueue();
 
     this.searchControl.valueChanges.pipe(
       debounceTime(400),
@@ -127,9 +135,34 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  loadPriorityQueue(): void {
+    this.priorityQueueLoading = true;
+    // HIGH priority + PENDING or ASSIGNED (actionable) sorted by preferredCollectionDate asc
+    this.bookingService.getBookings({
+      status: BookingStatus.PENDING,
+      page: 0,
+      size: 50,
+      sortBy: 'preferredCollectionDate',
+      sortDir: 'asc'
+    }).subscribe({
+      next: resp => {
+        // Filter HIGH priority on frontend since backend doesn't have priority filter endpoint
+        this.priorityQueue = resp.data.content.filter(b => b.priority === Priority.HIGH);
+        this.priorityQueueTotal = this.priorityQueue.length;
+        this.priorityQueueLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.priorityQueueLoading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
   refresh(): void {
     this.loadMetrics();
     this.loadBookings();
+    this.loadPriorityQueue();
     this.snackBar.open('Dashboard refreshed', '', { duration: 1500 });
   }
 
@@ -150,6 +183,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         if (changed) {
           this.loadMetrics();
           this.loadBookings();
+          this.loadPriorityQueue();
         }
       });
     });

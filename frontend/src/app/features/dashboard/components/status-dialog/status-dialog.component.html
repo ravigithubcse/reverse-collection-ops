@@ -4,8 +4,8 @@
     Update Status
   </h2>
   <p class="dialog-sub">
-    Booking #{{ data.booking.id }} · Current:
-    <strong>{{ data.booking.status }}</strong>
+    Booking <strong>#{{ data.booking.id }}</strong> — {{ data.booking.customerName }}<br>
+    Current: <span class="current-status">{{ data.booking.status }}</span>
   </p>
 
   <mat-dialog-content>
@@ -16,8 +16,8 @@
           @for (opt of statusOptions; track opt.value) {
             <mat-option [value]="opt.value">
               <span class="status-option">
-                <span class="status-dot" [style.background]="opt.color"></span>
-                {{ opt.label }}
+                <mat-icon [style.color]="opt.color">{{ opt.icon }}</mat-icon>
+                <span [style.color]="opt.color" style="font-weight:600">{{ opt.label }}</span>
               </span>
             </mat-option>
           }
@@ -26,6 +26,16 @@
           <mat-error>Please select a status</mat-error>
         }
       </mat-form-field>
+
+      <!-- Quick action for COLLECTED -->
+      <div class="quick-actions">
+        <p class="quick-label">Quick Actions</p>
+        <button type="button" mat-stroked-button class="quick-collected"
+                (click)="form.get('status')?.setValue('COLLECTED'); submit()">
+          <mat-icon>check_circle</mat-icon>
+          Mark as Collected
+        </button>
+      </div>
     </form>
   </mat-dialog-content>
 
@@ -33,7 +43,7 @@
     <button mat-stroked-button (click)="cancel()">Cancel</button>
     <button mat-flat-button class="btn-confirm" (click)="submit()" [disabled]="form.invalid">
       <mat-icon>check</mat-icon>
-      Update
+      Update Status
     </button>
   </mat-dialog-actions>
 </div>

@@ -14,10 +14,10 @@
         @if (metrics) {
           <span class="badge badge-pending">
             <mat-icon>pending_actions</mat-icon>
-            {{ metrics.pending }} pending today
+            {{ metrics.pending }} pending
           </span>
           <span class="badge badge-high">
-            <mat-icon>priority_high</mat-icon>
+            <mat-icon>local_fire_department</mat-icon>
             {{ metrics.highPriorityBookings }} high priority
           </span>
         }
@@ -45,97 +45,154 @@
 
   @if (metrics && !metricsLoading) {
     <div class="metrics-grid">
-      <app-metric-card
-        title="Total Bookings"
-        [value]="metrics.totalBookings"
-        icon="inbox"
-        color="#6366f1"
-        bgColor="#ede9fe">
-      </app-metric-card>
-      <app-metric-card
-        title="Pending"
-        [value]="metrics.pending"
-        icon="pending_actions"
-        color="#f59e0b"
-        bgColor="#fef3c7">
-      </app-metric-card>
-      <app-metric-card
-        title="Assigned"
-        [value]="metrics.assigned"
-        icon="assignment_ind"
-        color="#3b82f6"
-        bgColor="#dbeafe">
-      </app-metric-card>
-      <app-metric-card
-        title="Collected"
-        [value]="metrics.collected"
-        icon="check_circle"
-        color="#22c55e"
-        bgColor="#dcfce7">
-      </app-metric-card>
-      <app-metric-card
-        title="Cancelled"
-        [value]="metrics.cancelled"
-        icon="cancel"
-        color="#ef4444"
-        bgColor="#fee2e2">
-      </app-metric-card>
-      <app-metric-card
-        title="High Priority"
-        [value]="metrics.highPriorityBookings"
-        icon="local_fire_department"
-        color="#f97316"
-        bgColor="#ffedd5">
-      </app-metric-card>
-      <app-metric-card
-        title="Avg Packages / Booking"
-        [value]="metrics.averagePackagesPerBooking"
-        icon="trending_up"
-        color="#8b5cf6"
-        bgColor="#ede9fe"
-        [isDecimal]="true">
-      </app-metric-card>
+      <app-metric-card title="Total Bookings"       [value]="metrics.totalBookings"            icon="inbox"                    color="#6366f1" bgColor="#ede9fe"></app-metric-card>
+      <app-metric-card title="Pending"              [value]="metrics.pending"                  icon="pending_actions"          color="#f59e0b" bgColor="#fef3c7"></app-metric-card>
+      <app-metric-card title="Assigned"             [value]="metrics.assigned"                 icon="assignment_ind"           color="#3b82f6" bgColor="#dbeafe"></app-metric-card>
+      <app-metric-card title="Collected"            [value]="metrics.collected"                icon="check_circle"             color="#22c55e" bgColor="#dcfce7"></app-metric-card>
+      <app-metric-card title="Cancelled"            [value]="metrics.cancelled"                icon="cancel"                   color="#ef4444" bgColor="#fee2e2"></app-metric-card>
+      <app-metric-card title="High Priority"        [value]="metrics.highPriorityBookings"     icon="local_fire_department"    color="#f97316" bgColor="#ffedd5"></app-metric-card>
+      <app-metric-card title="Avg Packages"         [value]="metrics.averagePackagesPerBooking" icon="trending_up"             color="#8b5cf6" bgColor="#ede9fe" [isDecimal]="true"></app-metric-card>
     </div>
   }
 
-  <!-- Bookings Table Section -->
-  <div class="table-section">
-    <!-- Table Header -->
-    <div class="table-header">
-      <div class="table-title-block">
-        <h2 class="table-title">All Bookings</h2>
-        <span class="table-count">{{ totalElements }} total bookings found</span>
-      </div>
+  <!-- Tabs: All Bookings + Priority Queue -->
+  <div class="tabs-section">
+    <mat-tab-group animationDuration="200ms" class="main-tabs">
 
-      <div class="table-controls">
-        <!-- Search -->
-        <div class="search-wrapper">
-          <mat-icon class="search-icon">search</mat-icon>
-          <input
-            class="search-input"
-            [formControl]="searchControl"
-            placeholder="Search customer, email, address...">
+      <!-- ── Tab 1: All Bookings ── -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">list_alt</mat-icon>
+          All Bookings
+          <span class="tab-badge">{{ totalElements }}</span>
+        </ng-template>
+
+        <div class="table-section">
+          <div class="table-header">
+            <div class="table-controls">
+              <!-- Search -->
+              <div class="search-wrapper">
+                <mat-icon class="search-icon">search</mat-icon>
+                <input
+                  class="search-input"
+                  [formControl]="searchControl"
+                  placeholder="Search customer, email, address...">
+              </div>
+
+              <!-- Status Filter -->
+              <mat-form-field appearance="outline" class="status-filter">
+                <mat-select [formControl]="statusControl" placeholder="All Statuses">
+                  @for (opt of statusOptions; track opt.value) {
+                    <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <app-booking-table
+            [bookings]="bookings"
+            [loading]="loading"
+            [totalElements]="totalElements"
+            [pageSize]="pageSize"
+            (viewDetail)="openBookingDetail($event)"
+            (pageChange)="onPageChange($event)">
+          </app-booking-table>
         </div>
+      </mat-tab>
 
-        <!-- Status Filter -->
-        <mat-form-field appearance="outline" class="status-filter">
-          <mat-select [formControl]="statusControl" placeholder="Status">
-            @for (opt of statusOptions; track opt.value) {
-              <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </div>
+      <!-- ── Tab 2: Priority Queue ── -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon fire-icon">local_fire_department</mat-icon>
+          Priority Queue
+          @if (priorityQueueTotal > 0) {
+            <span class="tab-badge tab-badge-fire">{{ priorityQueueTotal }}</span>
+          }
+        </ng-template>
 
-    <!-- Table -->
-    <app-booking-table
-      [bookings]="bookings"
-      [loading]="loading"
-      [totalElements]="totalElements"
-      [pageSize]="pageSize"
-      (viewDetail)="openBookingDetail($event)"
-      (pageChange)="onPageChange($event)">
-    </app-booking-table>
+        <div class="priority-section">
+          <div class="priority-header">
+            <div class="priority-header-left">
+              <mat-icon class="fire-icon-lg">local_fire_department</mat-icon>
+              <div>
+                <h2 class="priority-title">High Priority Queue</h2>
+                <p class="priority-subtitle">PENDING bookings with 100+ packages — need immediate attention</p>
+              </div>
+            </div>
+            <span class="priority-count-badge">{{ priorityQueueTotal }} bookings</span>
+          </div>
+
+          @if (priorityQueueLoading) {
+            <div class="pq-loading">
+              <mat-spinner diameter="36"></mat-spinner>
+            </div>
+          }
+
+          @if (!priorityQueueLoading && priorityQueue.length === 0) {
+            <div class="pq-empty">
+              <mat-icon>check_circle</mat-icon>
+              <span>No high priority pending bookings — all clear!</span>
+            </div>
+          }
+
+          @if (!priorityQueueLoading && priorityQueue.length > 0) {
+            <div class="pq-grid">
+              @for (booking of priorityQueue; track booking.id) {
+                <div class="pq-card" (click)="openBookingDetail(booking)">
+                  <div class="pq-card-header">
+                    <span class="pq-id">#{{ booking.id }}</span>
+                    <span class="pq-fire-badge">
+                      <mat-icon>local_fire_department</mat-icon>
+                      HIGH
+                    </span>
+                  </div>
+
+                  <div class="pq-customer">
+                    <div class="pq-avatar">{{ booking.customerName[0] }}</div>
+                    <div class="pq-info">
+                      <span class="pq-name">{{ booking.customerName }}</span>
+                      <span class="pq-email">{{ booking.email }}</span>
+                    </div>
+                  </div>
+
+                  <div class="pq-details">
+                    <div class="pq-detail-item">
+                      <mat-icon>inventory_2</mat-icon>
+                      <span><strong>{{ booking.estimatedPackageCount }}</strong> packages</span>
+                    </div>
+                    <div class="pq-detail-item">
+                      <mat-icon>calendar_today</mat-icon>
+                      <span>{{ booking.preferredCollectionDate }}</span>
+                    </div>
+                    <div class="pq-detail-item">
+                      <mat-icon>category</mat-icon>
+                      <span>{{ booking.collectionType | titlecase }}</span>
+                    </div>
+                  </div>
+
+                  @if (booking.notes) {
+                    <div class="pq-notes">
+                      <mat-icon>notes</mat-icon>
+                      <span>{{ booking.notes }}</span>
+                    </div>
+                  }
+
+                  <div class="pq-footer">
+                    <span class="pq-status status-pending">PENDING</span>
+                    <button mat-flat-button class="pq-action-btn"
+                            (click)="$event.stopPropagation(); openBookingDetail(booking)">
+                      <mat-icon>open_in_new</mat-icon>
+                      View & Assign
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
   </div>
 </div>
