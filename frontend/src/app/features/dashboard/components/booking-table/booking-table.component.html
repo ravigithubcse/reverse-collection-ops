@@ -1,0 +1,112 @@
+<div class="table-wrapper">
+  @if (loading) {
+    <div class="loading-overlay">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  }
+
+  <table class="bookings-table">
+    <!-- ─── Header ─── -->
+    <thead>
+      <tr>
+        <th class="col-id">BOOKING ID</th>
+        <th class="col-customer">CUSTOMER</th>
+        <th class="col-type">TYPE</th>
+        <th class="col-packages">PACKAGES</th>
+        <th class="col-date">COLLECTION DATE</th>
+        <th class="col-status">STATUS</th>
+        <th class="col-priority">PRIORITY</th>
+        <th class="col-actions">ACTIONS</th>
+      </tr>
+    </thead>
+
+    <!-- ─── Body ─── -->
+    <tbody>
+      @if (!loading && bookings.length === 0) {
+        <tr class="empty-row">
+          <td colspan="8">
+            <div class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <span>No bookings found</span>
+            </div>
+          </td>
+        </tr>
+      }
+
+      @for (booking of bookings; track trackById($index, booking)) {
+        <tr class="data-row" [class.high-priority-row]="isHighPriority(booking)">
+          <!-- ID -->
+          <td class="col-id">
+            <span class="booking-id">#{{ booking.id }}</span>
+          </td>
+
+          <!-- Customer -->
+          <td class="col-customer">
+            <div class="customer-cell">
+              <div class="avatar" [attr.data-letter]="booking.customerName[0]">
+                {{ booking.customerName[0] }}
+              </div>
+              <div class="customer-info">
+                <span class="customer-name">{{ booking.customerName }}</span>
+                <span class="customer-email">{{ booking.email }}</span>
+              </div>
+            </div>
+          </td>
+
+          <!-- Type -->
+          <td class="col-type">
+            <span class="type-badge">{{ getTypeLabel(booking.collectionType) }}</span>
+          </td>
+
+          <!-- Packages -->
+          <td class="col-packages">
+            <span class="pkg-count" [class.pkg-high]="isHighPriority(booking)">
+              {{ booking.estimatedPackageCount }}
+            </span>
+          </td>
+
+          <!-- Date -->
+          <td class="col-date">
+            <span class="date-text">{{ booking.preferredCollectionDate }}</span>
+          </td>
+
+          <!-- Status -->
+          <td class="col-status">
+            <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+              {{ booking.status }}
+            </span>
+          </td>
+
+          <!-- Priority -->
+          <td class="col-priority">
+            <span class="priority-badge" [class.priority-high]="isHighPriority(booking)" [class.priority-normal]="!isHighPriority(booking)">
+              <span class="priority-dot"></span>
+              {{ isHighPriority(booking) ? 'High' : 'Normal' }}
+            </span>
+          </td>
+
+          <!-- Actions -->
+          <td class="col-actions">
+            <button mat-icon-button
+                    class="action-btn"
+                    matTooltip="View Details"
+                    (click)="viewDetail.emit(booking)">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <!-- Paginator -->
+  @if (totalElements > pageSize) {
+    <mat-paginator
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[10, 20, 50]"
+      (page)="onPage($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  }
+</div>

@@ -1,0 +1,24 @@
+# Backend
+backend/target/
+backend/.mvn/
+*.class
+*.jar
+!**/test/**/*.jar
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+
+# Env
+.env
+*.env.local
+frontend/dist/
+frontend/.angular/

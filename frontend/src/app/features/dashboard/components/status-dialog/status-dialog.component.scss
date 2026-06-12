@@ -1,0 +1,46 @@
+.status-dialog { padding: 4px; }
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  mat-icon { color: #22c55e; }
+}
+
+.dialog-sub {
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 4px 0 0;
+  strong { color: #374151; }
+}
+
+.status-form {
+  padding-top: 16px;
+}
+
+.full-width { width: 100%; }
+
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+}
+
+.btn-confirm {
+  background: #22c55e;
+  color: #fff;
+  font-weight: 600;
+  mat-icon { font-size: 18px; margin-right: 4px; }
+  &:hover { background: #16a34a; }
+}

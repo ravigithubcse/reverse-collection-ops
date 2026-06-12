@@ -1,0 +1,44 @@
+<mat-sidenav-container class="app-container">
+  <!-- Sidebar -->
+  <mat-sidenav mode="side" opened class="sidenav">
+    <!-- Logo -->
+    <div class="sidenav-logo">
+      <div class="logo-icon">
+        <mat-icon>recycling</mat-icon>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">REVERSE</span>
+        <span class="logo-subtitle">Operations</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidenav-section-label">MAIN MENU</div>
+    <mat-nav-list class="sidenav-nav">
+      @for (item of navItems; track item.route) {
+        <a mat-list-item
+           [routerLink]="item.route"
+           routerLinkActive="active-link"
+           [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+           class="nav-item">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <!-- Bottom user info -->
+    <div class="sidenav-footer">
+      <div class="user-avatar">OT</div>
+      <div class="user-info">
+        <span class="user-name">Operations Team</span>
+        <span class="user-role">Admin</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <!-- Main Content -->
+  <mat-sidenav-content class="main-content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

@@ -1,0 +1,141 @@
+<div class="dashboard-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="header-greeting">👋 Welcome back, Operations Team</div>
+      <h1 class="page-title">Operations Dashboard</h1>
+      <p class="page-subtitle">Live view of all collection bookings, assignments, and priority workload.</p>
+
+      <div class="header-badges">
+        <span class="badge badge-date">
+          <mat-icon>calendar_today</mat-icon>
+          {{ today }}
+        </span>
+        @if (metrics) {
+          <span class="badge badge-pending">
+            <mat-icon>pending_actions</mat-icon>
+            {{ metrics.pending }} pending today
+          </span>
+          <span class="badge badge-high">
+            <mat-icon>priority_high</mat-icon>
+            {{ metrics.highPriorityBookings }} high priority
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button class="btn-refresh" (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+      <button mat-flat-button class="btn-new-booking" (click)="goToNewBooking()">
+        <mat-icon>add</mat-icon>
+        New Booking
+      </button>
+    </div>
+  </div>
+
+  <!-- Metrics Cards -->
+  @if (metricsLoading) {
+    <div class="metrics-loading">
+      <mat-spinner diameter="32"></mat-spinner>
+    </div>
+  }
+
+  @if (metrics && !metricsLoading) {
+    <div class="metrics-grid">
+      <app-metric-card
+        title="Total Bookings"
+        [value]="metrics.totalBookings"
+        icon="inbox"
+        color="#6366f1"
+        bgColor="#ede9fe">
+      </app-metric-card>
+      <app-metric-card
+        title="Pending"
+        [value]="metrics.pending"
+        icon="pending_actions"
+        color="#f59e0b"
+        bgColor="#fef3c7">
+      </app-metric-card>
+      <app-metric-card
+        title="Assigned"
+        [value]="metrics.assigned"
+        icon="assignment_ind"
+        color="#3b82f6"
+        bgColor="#dbeafe">
+      </app-metric-card>
+      <app-metric-card
+        title="Collected"
+        [value]="metrics.collected"
+        icon="check_circle"
+        color="#22c55e"
+        bgColor="#dcfce7">
+      </app-metric-card>
+      <app-metric-card
+        title="Cancelled"
+        [value]="metrics.cancelled"
+        icon="cancel"
+        color="#ef4444"
+        bgColor="#fee2e2">
+      </app-metric-card>
+      <app-metric-card
+        title="High Priority"
+        [value]="metrics.highPriorityBookings"
+        icon="local_fire_department"
+        color="#f97316"
+        bgColor="#ffedd5">
+      </app-metric-card>
+      <app-metric-card
+        title="Avg Packages / Booking"
+        [value]="metrics.averagePackagesPerBooking"
+        icon="trending_up"
+        color="#8b5cf6"
+        bgColor="#ede9fe"
+        [isDecimal]="true">
+      </app-metric-card>
+    </div>
+  }
+
+  <!-- Bookings Table Section -->
+  <div class="table-section">
+    <!-- Table Header -->
+    <div class="table-header">
+      <div class="table-title-block">
+        <h2 class="table-title">All Bookings</h2>
+        <span class="table-count">{{ totalElements }} total bookings found</span>
+      </div>
+
+      <div class="table-controls">
+        <!-- Search -->
+        <div class="search-wrapper">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input
+            class="search-input"
+            [formControl]="searchControl"
+            placeholder="Search customer, email, address...">
+        </div>
+
+        <!-- Status Filter -->
+        <mat-form-field appearance="outline" class="status-filter">
+          <mat-select [formControl]="statusControl" placeholder="Status">
+            @for (opt of statusOptions; track opt.value) {
+              <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <app-booking-table
+      [bookings]="bookings"
+      [loading]="loading"
+      [totalElements]="totalElements"
+      [pageSize]="pageSize"
+      (viewDetail)="openBookingDetail($event)"
+      (pageChange)="onPageChange($event)">
+    </app-booking-table>
+  </div>
+</div>

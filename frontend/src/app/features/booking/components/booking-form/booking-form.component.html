@@ -1,0 +1,163 @@
+<div class="form-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <button mat-icon-button class="back-btn" (click)="cancel()" matTooltip="Back to Dashboard">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="header-text">
+      <h1 class="page-title">New Collection Booking</h1>
+      <p class="page-subtitle">Fill in the details below to schedule a collection pickup.</p>
+    </div>
+  </div>
+
+  <!-- High Priority Alert -->
+  @if (isHighPriority) {
+    <div class="priority-alert">
+      <mat-icon>local_fire_department</mat-icon>
+      <span>This booking will be marked <strong>HIGH PRIORITY</strong> — package count exceeds 100</span>
+    </div>
+  }
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+      <!-- Section: Customer Info -->
+      <div class="form-section">
+        <h3 class="section-heading">
+          <mat-icon>person</mat-icon>
+          Customer Information
+        </h3>
+
+        <div class="form-row two-col">
+          <!-- Customer Name -->
+          <mat-form-field appearance="outline">
+            <mat-label>Customer Name *</mat-label>
+            <mat-icon matPrefix>badge</mat-icon>
+            <input matInput formControlName="customerName" placeholder="Full name">
+            @if (getError('customerName', 'required')) {
+              <mat-error>Customer name is required</mat-error>
+            }
+            @if (getError('customerName', 'maxlength')) {
+              <mat-error>Maximum 150 characters</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Phone -->
+          <mat-form-field appearance="outline">
+            <mat-label>Phone Number *</mat-label>
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput formControlName="phoneNumber" placeholder="+91-9876543210">
+            @if (getError('phoneNumber', 'required')) {
+              <mat-error>Phone number is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address *</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input matInput formControlName="email" type="email" placeholder="customer@example.com">
+          @if (getError('email', 'required')) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (getError('email', 'email')) {
+            <mat-error>Please enter a valid email address</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- Address -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Pickup Address *</mat-label>
+          <mat-icon matPrefix>location_on</mat-icon>
+          <textarea matInput formControlName="address" rows="2"
+                    placeholder="Full pickup address"></textarea>
+          @if (getError('address', 'required')) {
+            <mat-error>Address is required</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Section: Collection Details -->
+      <div class="form-section">
+        <h3 class="section-heading">
+          <mat-icon>inventory_2</mat-icon>
+          Collection Details
+        </h3>
+
+        <div class="form-row two-col">
+          <!-- Collection Type -->
+          <mat-form-field appearance="outline">
+            <mat-label>Collection Type *</mat-label>
+            <mat-icon matPrefix>category</mat-icon>
+            <mat-select formControlName="collectionType">
+              @for (type of collectionTypes; track type.value) {
+                <mat-option [value]="type.value">{{ type.label }}</mat-option>
+              }
+            </mat-select>
+            @if (getError('collectionType', 'required')) {
+              <mat-error>Collection type is required</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- Package Count -->
+          <mat-form-field appearance="outline">
+            <mat-label>Estimated Package Count *</mat-label>
+            <mat-icon matPrefix>inventory</mat-icon>
+            <input matInput formControlName="estimatedPackageCount"
+                   type="number" min="1" placeholder="e.g. 50">
+            @if (getError('estimatedPackageCount', 'required')) {
+              <mat-error>Package count is required</mat-error>
+            }
+            @if (getError('estimatedPackageCount', 'min')) {
+              <mat-error>Must be at least 1</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="form-row two-col">
+          <!-- Collection Date -->
+          <mat-form-field appearance="outline">
+            <mat-label>Preferred Collection Date *</mat-label>
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="picker" formControlName="preferredCollectionDate"
+                   [min]="minDate" placeholder="Select date" readonly>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            @if (getError('preferredCollectionDate', 'required')) {
+              <mat-error>Collection date is required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Notes -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Additional Notes</mat-label>
+          <mat-icon matPrefix>notes</mat-icon>
+          <textarea matInput formControlName="notes" rows="3"
+                    placeholder="Any special instructions for the collection team..."></textarea>
+          <mat-hint align="end">{{ form.get('notes')?.value?.length ?? 0 }} / 1000</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="cancel()" [disabled]="submitting">
+          Cancel
+        </button>
+        <button mat-flat-button type="submit" class="btn-submit" [disabled]="submitting">
+          @if (submitting) {
+            <mat-spinner diameter="18" style="display:inline-block"></mat-spinner>
+          } @else {
+            <mat-icon>check_circle</mat-icon>
+          }
+          {{ submitting ? 'Creating...' : 'Create Booking' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

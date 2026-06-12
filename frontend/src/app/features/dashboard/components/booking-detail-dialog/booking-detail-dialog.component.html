@@ -1,0 +1,163 @@
+<div class="detail-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="booking-id-badge">#{{ booking.id }}</div>
+      <div class="header-info">
+        <h2 class="dialog-title">{{ booking.customerName }}</h2>
+        <p class="dialog-subtitle">{{ booking.email }} · {{ booking.phoneNumber }}</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+        {{ booking.status }}
+      </span>
+      <button mat-icon-button class="close-btn" (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <!-- Left Column -->
+    <div class="detail-col">
+
+      <!-- Booking Info -->
+      <section class="detail-section">
+        <h3 class="section-title">
+          <mat-icon>info_outline</mat-icon>
+          Booking Details
+        </h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Collection Type</span>
+            <span class="info-value">{{ getTypeLabel(booking.collectionType) }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Package Count</span>
+            <span class="info-value" [class.high-val]="booking.priority === Priority.HIGH">
+              {{ booking.estimatedPackageCount }}
+              @if (booking.priority === Priority.HIGH) {
+                <span class="high-tag">HIGH</span>
+              }
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Collection Date</span>
+            <span class="info-value">{{ booking.preferredCollectionDate }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Priority</span>
+            <span class="priority-badge" [class.priority-high]="booking.priority === Priority.HIGH">
+              <span class="dot"></span>
+              {{ booking.priority === Priority.HIGH ? 'High Priority' : 'Normal' }}
+            </span>
+          </div>
+          <div class="info-item full-width">
+            <span class="info-label">Address</span>
+            <span class="info-value">{{ booking.address }}</span>
+          </div>
+          @if (booking.notes) {
+            <div class="info-item full-width">
+              <span class="info-label">Notes</span>
+              <span class="info-value notes-val">{{ booking.notes }}</span>
+            </div>
+          }
+          <div class="info-item">
+            <span class="info-label">Created</span>
+            <span class="info-value">{{ booking.createdAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Assignment -->
+      <section class="detail-section">
+        <h3 class="section-title">
+          <mat-icon>assignment_ind</mat-icon>
+          Assignment
+        </h3>
+        @if (booking.assignment) {
+          <div class="assignment-card">
+            <div class="assignment-row">
+              <span class="info-label">Agent</span>
+              <span class="info-value">{{ booking.assignment.agentName }}</span>
+            </div>
+            <div class="assignment-row">
+              <span class="info-label">Vehicle</span>
+              <span class="vehicle-badge">{{ booking.assignment.vehicleId }}</span>
+            </div>
+            <div class="assignment-row">
+              <span class="info-label">Assigned At</span>
+              <span class="info-value">{{ booking.assignment.assignedAt | date:'dd MMM yyyy, HH:mm' }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="no-assignment">
+            <mat-icon>person_off</mat-icon>
+            <span>No agent assigned yet</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- Right Column — Timeline -->
+    <div class="timeline-col">
+      <section class="detail-section">
+        <h3 class="section-title">
+          <mat-icon>timeline</mat-icon>
+          Activity Timeline
+        </h3>
+
+        @if (booking.activities && booking.activities.length > 0) {
+          <div class="timeline">
+            @for (activity of booking.activities; track activity.id; let last = $last) {
+              <div class="timeline-item">
+                <div class="timeline-line-wrap">
+                  <div class="timeline-icon" [style.background]="getActivityColor(activity.activityType)">
+                    <mat-icon>{{ getActivityIcon(activity.activityType) }}</mat-icon>
+                  </div>
+                  @if (!last) {
+                    <div class="timeline-connector"></div>
+                  }
+                </div>
+                <div class="timeline-content">
+                  <div class="timeline-desc">{{ activity.description }}</div>
+                  <div class="timeline-time">{{ activity.createdAt | date:'dd MMM yyyy, HH:mm' }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="no-activity">
+            <mat-icon>history</mat-icon>
+            <span>No activity yet</span>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Footer Actions -->
+  <div class="dialog-footer">
+    <button mat-stroked-button (click)="close()">Close</button>
+    <div class="footer-right">
+      @if (canAssign()) {
+        <button mat-stroked-button class="btn-assign" (click)="openAssignDialog()">
+          <mat-icon>assignment_ind</mat-icon>
+          {{ booking.assignment ? 'Reassign' : 'Assign Agent' }}
+        </button>
+      }
+      @if (canUpdateStatus()) {
+        <button mat-flat-button class="btn-status" (click)="openStatusDialog()">
+          <mat-icon>update</mat-icon>
+          Update Status
+        </button>
+      }
+    </div>
+  </div>
+</div>

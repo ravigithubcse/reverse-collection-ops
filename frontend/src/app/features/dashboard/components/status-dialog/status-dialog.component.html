@@ -1,0 +1,39 @@
+<div class="status-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    <mat-icon>update</mat-icon>
+    Update Status
+  </h2>
+  <p class="dialog-sub">
+    Booking #{{ data.booking.id }} · Current:
+    <strong>{{ data.booking.status }}</strong>
+  </p>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" class="status-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>New Status</mat-label>
+        <mat-select formControlName="status">
+          @for (opt of statusOptions; track opt.value) {
+            <mat-option [value]="opt.value">
+              <span class="status-option">
+                <span class="status-dot" [style.background]="opt.color"></span>
+                {{ opt.label }}
+              </span>
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.get('status')?.hasError('required') && form.get('status')?.touched) {
+          <mat-error>Please select a status</mat-error>
+        }
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="cancel()">Cancel</button>
+    <button mat-flat-button class="btn-confirm" (click)="submit()" [disabled]="form.invalid">
+      <mat-icon>check</mat-icon>
+      Update
+    </button>
+  </mat-dialog-actions>
+</div>

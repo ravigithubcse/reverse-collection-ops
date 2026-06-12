@@ -1,0 +1,37 @@
+<div class="assign-dialog">
+  <h2 mat-dialog-title class="dialog-title">
+    <mat-icon>assignment_ind</mat-icon>
+    {{ data.booking.assignment ? 'Reassign Agent' : 'Assign Agent' }}
+  </h2>
+  <p class="dialog-sub">Booking #{{ data.booking.id }} — {{ data.booking.customerName }}</p>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" class="assign-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Agent Name</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput formControlName="agentName" placeholder="e.g. Ravi Kumar">
+        @if (form.get('agentName')?.hasError('required') && form.get('agentName')?.touched) {
+          <mat-error>Agent name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Vehicle ID</mat-label>
+        <mat-icon matPrefix>local_shipping</mat-icon>
+        <input matInput formControlName="vehicleId" placeholder="e.g. V001">
+        @if (form.get('vehicleId')?.hasError('required') && form.get('vehicleId')?.touched) {
+          <mat-error>Vehicle ID is required</mat-error>
+        }
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="cancel()">Cancel</button>
+    <button mat-flat-button class="btn-confirm" (click)="submit()" [disabled]="form.invalid">
+      <mat-icon>check</mat-icon>
+      Confirm Assignment
+    </button>
+  </mat-dialog-actions>
+</div>

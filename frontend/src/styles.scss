@@ -1,0 +1,78 @@
+@use '@angular/material' as mat;
+
+// ─── Google Fonts ───────────────────────────────────────
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+// ─── Material Theme ────────────────────────────────────
+@include mat.core();
+
+$theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$green-palette,
+    tertiary: mat.$blue-palette
+  ),
+  typography: (
+    brand-family: 'Inter, sans-serif',
+    plain-family: 'Inter, sans-serif'
+  )
+));
+
+html {
+  @include mat.all-component-themes($theme);
+}
+
+// ─── Global Reset ──────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  background: #f5f6fa;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+// ─── Material Overrides ────────────────────────────────
+.mat-mdc-form-field {
+  font-family: 'Inter', sans-serif !important;
+}
+
+.mat-mdc-button, .mat-mdc-raised-button, .mat-mdc-stroked-button, .mat-mdc-flat-button {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+
+// ─── Snackbar ──────────────────────────────────────────
+.error-snackbar {
+  background: #ef4444;
+  color: #fff;
+}
+
+// ─── Dialog Panel ──────────────────────────────────────
+.detail-dialog .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+.mat-mdc-dialog-container {
+  border-radius: 12px !important;
+}
+
+// ─── Scrollbar ─────────────────────────────────────────
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
