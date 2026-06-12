@@ -53,7 +53,11 @@
                 <configuration>
                     <source>21</source><target>21</target>
                     <annotationProcessorPaths>
+                        <!-- lombok must be declared before mapstruct-processor so that
+                             Lombok generates getters/setters BEFORE MapStruct reads them -->
                         <path><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>${lombok.version}</version></path>
+                        <!-- binding artifact ensures correct Lombok-MapStruct cooperation -->
+                        <path><groupId>org.projectlombok</groupId><artifactId>lombok-mapstruct-binding</artifactId><version>0.2.0</version></path>
                         <path><groupId>org.mapstruct</groupId><artifactId>mapstruct-processor</artifactId><version>${mapstruct.version}</version></path>
                     </annotationProcessorPaths>
                 </configuration>
