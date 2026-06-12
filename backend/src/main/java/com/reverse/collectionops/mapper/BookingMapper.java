@@ -6,17 +6,15 @@ import com.reverse.collectionops.dto.response.BookingResponse;
 import com.reverse.collectionops.entity.Booking;
 import com.reverse.collectionops.entity.BookingActivity;
 import com.reverse.collectionops.entity.BookingAssignment;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Manual mapper replacing MapStruct to avoid annotation-processor ordering
- * issues between Lombok and MapStruct in Eclipse/JDT environments.
- * Works identically in Maven, Eclipse, IntelliJ — no APT configuration needed.
+ * Manual mapper — replaces MapStruct.
+ * Bean is registered explicitly via AppConfig#bookingMapper() so it works
+ * in Eclipse, IntelliJ and plain 'mvn spring-boot:run' with no APT needed.
  */
-@Component
 public class BookingMapper {
 
     public BookingResponse toResponse(Booking booking) {
