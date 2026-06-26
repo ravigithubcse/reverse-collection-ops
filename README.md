@@ -405,6 +405,64 @@ The final output was TypeScript-checked (`tsc --noEmit` → 0 errors) and Angula
 
 ---
 
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TB
+    Client["🌐 Angular 19 + Angular Material
+Dashboard · Booking Form · Dialogs"]
+
+    subgraph BE["☕ Spring Boot 3.3.5 Backend  (Java 21)"]
+        B1["🎯 REST Controllers
+/api/bookings · /api/assignments"]
+        B2["⚙️ Service Layer
+Business Logic · Priority Detection"]
+        B3["🗂️ Repository Layer
+Spring Data JPA · JPA Specification"]
+        B4["📄 MapStruct DTOs
+Request/Response Mapping"]
+        B5["📖 Swagger UI
+OpenAPI 3 Docs"]
+    end
+
+    subgraph DB["🗄️ Database"]
+        D1["🐘 PostgreSQL 16
+(Production)"]
+        D2["🧪 H2 In-Memory
+(Local Dev — zero setup)"]
+        D3["📋 bookings
+booking_assignments
+booking_activities"]
+    end
+
+    Client -->|HTTP REST| B1 --> B2 --> B3
+    B3 <--> D1
+    B3 <--> D2
+    D1 & D2 --- D3
+    B4 -. DTO Mapping .-> B1
+    B5 -. API Docs .-> B1
+
+    classDef client fill:#0d47a1,stroke:#42a5f5,color:#e3f2fd
+    classDef be fill:#1b5e20,stroke:#66bb6a,color:#e8f5e9
+    classDef db fill:#3e2723,stroke:#ff8a65,color:#fbe9e7
+    class Client client
+    class B1,B2,B3,B4,B5 be
+    class D1,D2,D3 db
+```
+
+**Request Flow:**
+1. **Angular 19 SPA** renders the booking form and live operations dashboard with Angular Material components
+2. HTTP REST calls hit **Spring Boot controllers** which apply Bean Validation on all incoming DTOs
+3. **Service layer** handles business logic — auto-flags bookings as HIGH PRIORITY when package count > 100
+4. **JPA Specification** powers dynamic filtering: search by name/email/phone + status dropdown in real-time
+5. **MapStruct** maps between JPA entities and request/response DTOs with zero boilerplate
+6. **PostgreSQL 16** stores all bookings, assignments, and activity timelines in production
+7. **H2 in-memory** runs locally with zero configuration — no Docker required for development
+8. **Swagger UI** auto-generates interactive API docs from Spring annotations at `/swagger-ui.html`
+
+---
+
 ## 📹 Demo Video Script
 
 1. **Open http://localhost:4200** — show the Operations Dashboard
